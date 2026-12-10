@@ -7,7 +7,7 @@ A modern, read-only public archive for **East West University (EWU)** lectures, 
 
 ## How to Easily Add / Change Semesters, Courses & Materials
 
-Run `.\manage-vault.ps1` in PowerShell for an interactive menu:
+Double-click `manage-vault.bat` (or run `.\manage-vault.bat` in terminal) for an interactive menu:
 1. Upload Material File(s) (opens Windows File Picker and copies files into `uploads/`)
 2. Add Video / Web Link
 3. Edit / Delete Material

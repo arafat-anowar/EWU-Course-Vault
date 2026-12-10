@@ -2,12 +2,13 @@
 .SYNOPSIS
   Easy Owner Manager for EWU Course Vault.
   Add, Edit, or Delete Semesters, Courses, and Materials (files or links),
-  and optionally Commit & Push to GitHub — all from one menu.
+  and optionally Commit & Push to GitHub - all from one menu.
 #>
 
 $ErrorActionPreference = 'Stop'
 $VaultFile = Join-Path $PSScriptRoot 'data\vault.js'
-$HeaderComment = '// EWU Course Vault Data (Owner-managed via `manage-vault.ps1` or direct JSON edit)'
+$IndexFile = Join-Path $PSScriptRoot 'index.html'
+$HeaderComment = '// EWU Course Vault Data (Owner-managed via manage-vault.ps1 or direct JSON edit)'
 
 function Load-Vault {
   $raw = Get-Content $VaultFile -Raw -Encoding UTF8
@@ -18,7 +19,6 @@ function Load-Vault {
 }
 
 function Save-Vault($vault) {
-  # Ensure arrays stay JSON arrays even with 0 or 1 item in PowerShell 5.1
   $outObj = [ordered]@{
     site      = $vault.site
     semesters = @($vault.semesters)
@@ -28,6 +28,14 @@ function Save-Vault($vault) {
   $json = $outObj | ConvertTo-Json -Depth 10
   $content = "$HeaderComment`nwindow.VAULT_DATA = $json;"
   Set-Content -Path $VaultFile -Value $content -Encoding UTF8
+
+  # Bump cache-buster in index.html so visitors see updates immediately after push
+  if (Test-Path $IndexFile) {
+    $ver = Get-Date -Format 'yyyyMMddHHmmss'
+    $html = Get-Content $IndexFile -Raw -Encoding UTF8
+    $updatedHtml = $html -replace 'data/vault\.js(\?v=[0-9]+)?', "data/vault.js?v=$ver"
+    Set-Content -Path $IndexFile -Value $updatedHtml -Encoding UTF8
+  }
 }
 
 function Format-FileSize($bytes) {
@@ -40,7 +48,7 @@ function Slugify($text) {
   return ($text.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')
 }
 
-function Pick-FromList($items, $labelProp, $title) {
+function Pick-FromList($items, $labelScript, $title) {
   $arr = @($items)
   if ($arr.Count -eq 0) {
     Write-Host "Nothing in $title yet." -ForegroundColor Yellow
@@ -48,7 +56,7 @@ function Pick-FromList($items, $labelProp, $title) {
   }
   Write-Host "`n--- $title ---" -ForegroundColor Cyan
   for ($i = 0; $i -lt $arr.Count; $i++) {
-    $label = & $labelProp $arr[$i]
+    $label = & $labelScript $arr[$i]
     Write-Host ("  [{0}] {1}" -f ($i + 1), $label)
   }
   $pick = Read-Host "Enter number (or Enter to cancel)"
@@ -80,9 +88,11 @@ function Pick-LocalFile {
 }
 
 function Add-Semester($vault) {
-  $nextNum = (@($vault.semesters) | ForEach-Object { [int]$_.number } | Measure-Object -Maximum).Maximum
-  if (-not $nextNum) { $nextNum = 0 }
-  $defaultNum = $nextNum + 1
+  $maxNum = 0
+  foreach ($s in @($vault.semesters)) {
+    if ([int]$s.number -gt $maxNum) { $maxNum = [int]$s.number }
+  }
+  $defaultNum = $maxNum + 1
 
   $numIn = Read-Host "Semester Number [$defaultNum]"
   $num = if ([string]::IsNullOrWhiteSpace($numIn)) { $defaultNum } else { [int]$numIn }
@@ -99,8 +109,7 @@ function Add-Semester($vault) {
     number = $num
     name   = $name
   }
-  $vault.semesters = @($vault.semesters) + $newSem
-  $vault.semesters = @($vault.semesters | Sort-Object number)
+  $vault.semesters = @(@($vault.semesters) + $newSem | Sort-Object number)
   Save-Vault $vault
   Write-Host "Added Semester $num ($name)." -ForegroundColor Green
 }
@@ -334,7 +343,7 @@ function Git-Publish {
 while ($true) {
   $vault = Load-Vault
   Write-Host "`n=========================================" -ForegroundColor Cyan
-  Write-Host " EWU Course Vault — Owner Manager" -ForegroundColor Cyan
+  Write-Host " EWU Course Vault - Owner Manager" -ForegroundColor Cyan
   Write-Host " Semesters: $(@($vault.semesters).Count) | Courses: $(@($vault.courses).Count) | Materials: $(@($vault.materials).Count)" -ForegroundColor DarkGray
   Write-Host "=========================================" -ForegroundColor Cyan
   Write-Host " 1) Upload Material File(s)"
