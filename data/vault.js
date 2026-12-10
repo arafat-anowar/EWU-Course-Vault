@@ -25,34 +25,114 @@ window.VAULT_DATA = {
   ],
   "courses": [
     {
-      "id": "cse103",
-      "semesterId": "semester-2",
-      "code": "CSE103",
-      "title": "Structured Programming",
-      "credits": 4.5,
-      "instructor": "Dr. Taskeed Jabid",
-      "color": "#6366f1",
-      "description": "Fundamentals of C programming, control flow, arrays, pointers, structures, and file I/O."
-    },
-    {
-      "id": "cse207",
-      "semesterId": "semester-2",
-      "code": "CSE207",
-      "title": "Data Structures",
-      "credits": 4.0,
-      "instructor": "Md. Shamim H Ripon",
-      "color": "#10b981",
-      "description": "Linked lists, stacks, queues, trees, BSTs, heaps, graphs, and complexity analysis."
+      "id": "eng101",
+      "semesterId": "semester-1",
+      "code": "ENG101",
+      "title": "Basic English",
+      "credits": 3,
+      "instructor": "",
+      "color": "#ec4899",
+      "description": ""
     },
     {
       "id": "mat101",
       "semesterId": "semester-1",
       "code": "MAT101",
-      "title": "Differential & Integral Calculus",
-      "credits": 3.0,
-      "instructor": "Dr. M. A. Hakim",
+      "title": "Differential and Integral Calculus",
+      "credits": 3,
+      "instructor": "",
       "color": "#f59e0b",
-      "description": "Limits, continuity, differentiation, applications of derivatives, and definite integrals."
+      "description": ""
+    },
+    {
+      "id": "cse103",
+      "semesterId": "semester-1",
+      "code": "CSE103",
+      "title": "Structured Programming",
+      "credits": 4.5,
+      "instructor": "",
+      "color": "#6366f1",
+      "description": ""
+    },
+    {
+      "id": "eng102",
+      "semesterId": "semester-2",
+      "code": "ENG102",
+      "title": "Composition And Communication Skills",
+      "credits": 3,
+      "instructor": "",
+      "color": "#ec4899",
+      "description": ""
+    },
+    {
+      "id": "mat102",
+      "semesterId": "semester-2",
+      "code": "MAT102",
+      "title": "Differential Equations and Special Functions",
+      "credits": 3,
+      "instructor": "",
+      "color": "#f59e0b",
+      "description": ""
+    },
+    {
+      "id": "cse106",
+      "semesterId": "semester-2",
+      "code": "CSE106",
+      "title": "Discrete Mathematics",
+      "credits": 3,
+      "instructor": "",
+      "color": "#10b981",
+      "description": ""
+    },
+    {
+      "id": "sta102",
+      "semesterId": "semester-2",
+      "code": "STA102",
+      "title": "Statistics and Probability",
+      "credits": 3,
+      "instructor": "",
+      "color": "#06b6d4",
+      "description": ""
+    },
+    {
+      "id": "phy109",
+      "semesterId": "semester-3",
+      "code": "PHY109",
+      "title": "Engineering Physics-I",
+      "credits": 4,
+      "instructor": "",
+      "color": "#8b5cf6",
+      "description": ""
+    },
+    {
+      "id": "cse110",
+      "semesterId": "semester-3",
+      "code": "CSE110",
+      "title": "Object Oriented Programming",
+      "credits": 4.5,
+      "instructor": "",
+      "color": "#6366f1",
+      "description": ""
+    },
+    {
+      "id": "mat104",
+      "semesterId": "semester-3",
+      "code": "MAT104",
+      "title": "Coordinate Geometry and Vector Analysis",
+      "credits": 3,
+      "instructor": "",
+      "color": "#14b8a6",
+      "description": ""
+    },
+    {
+      "id": "gen226",
+      "semesterId": "semester-3",
+      "code": "GEN226",
+      "title": "Emergence of Bangladesh",
+      "credits": 3,
+      "instructor": "",
+      "color": "#ef4444",
+      "description": ""
     }
   ],
   "materials": [
@@ -62,7 +142,7 @@ window.VAULT_DATA = {
       "title": "Lecture 01: Pointers & Memory Addresses in C",
       "category": "Lecture",
       "lectureNo": "01",
-      "filePath": "uploads/Fall-2026/CSE103/Lecture_01_Pointers.md",
+      "filePath": "uploads/Semester-1/CSE103/Lecture_01_Pointers.md",
       "fileName": "Lecture_01_Pointers.md",
       "fileSize": "512 B",
       "date": "2026-12-10",
@@ -73,21 +153,6 @@ window.VAULT_DATA = {
       ],
       "description": "Core pointer syntax, dereferencing, and pass-by-reference swap example.",
       "inlineMarkdown": "# Lecture 01: Pointers & Memory Addresses in C\n\n## Key Concepts\n- Every variable lives at a memory address (`&x`).\n- A **pointer** stores the memory address of another variable.\n- Use `*` to dereference a pointer and read/modify the target value.\n\n## Code Example\n```c\n#include <stdio.h>\n\nvoid swap(int *a, int *b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\n\nint main() {\n    int x = 10, y = 25;\n    swap(&x, &y);\n    printf(\"x = %d, y = %d\\n\", x, y);\n    return 0;\n}\n```"
-    },
-    {
-      "id": "cse207-lec-04-yt",
-      "courseId": "cse207",
-      "title": "Visualizing Binary Search Trees (Video Lecture)",
-      "category": "Lecture",
-      "lectureNo": "04",
-      "url": "https://www.youtube.com/watch?v=pYT9F8_LFTM",
-      "date": "2026-12-09",
-      "tags": [
-        "bst",
-        "trees",
-        "video"
-      ],
-      "description": "Animated walkthrough of BST insertion, search, and traversals."
     },
     {
       "id": "mat101-formulas",

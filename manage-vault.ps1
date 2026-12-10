@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Easy Owner Manager for EWU Course Vault.
   Add, Edit, or Delete Semesters, Courses, and Materials (files or links),
