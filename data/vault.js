@@ -137,43 +137,10 @@ window.VAULT_DATA = {
                 ],
     "materials":  [
                       {
-                          "id":  "cse103-lec-01",
-                          "courseId":  "cse103",
-                          "title":  "Lecture 01: Pointers \u0026 Memory Addresses in C",
-                          "category":  "Lecture",
-                          "lectureNo":  "01",
-                          "filePath":  "uploads/Semester-1/CSE103/Lecture_01_Pointers.md",
-                          "fileName":  "Lecture_01_Pointers.md",
-                          "fileSize":  "512 B",
-                          "date":  "2026-12-10",
-                          "tags":  [
-                                       "pointers",
-                                       "memory",
-                                       "c-lang"
-                                   ],
-                          "description":  "Core pointer syntax, dereferencing, and pass-by-reference swap example.",
-                          "inlineMarkdown":  "# Lecture 01: Pointers \u0026 Memory Addresses in C\n\n## Key Concepts\n- Every variable lives at a memory address (`\u0026x`).\n- A **pointer** stores the memory address of another variable.\n- Use `*` to dereference a pointer and read/modify the target value.\n\n## Code Example\n```c\n#include \u003cstdio.h\u003e\n\nvoid swap(int *a, int *b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\n\nint main() {\n    int x = 10, y = 25;\n    swap(\u0026x, \u0026y);\n    printf(\"x = %d, y = %d\\n\", x, y);\n    return 0;\n}\n```"
-                      },
-                      {
-                          "id":  "mat101-formulas",
-                          "courseId":  "mat101",
-                          "title":  "Midterm Formula Sheet: Derivatives \u0026 Limits",
-                          "category":  "Note",
-                          "lectureNo":  "06",
-                          "date":  "2026-08-18",
-                          "tags":  [
-                                       "calculus",
-                                       "formulas",
-                                       "midterm"
-                                   ],
-                          "description":  "All essential differentiation rules, trig derivatives, and L-Hospital cases.",
-                          "inlineMarkdown":  "# MAT101 Formula Sheet\n\n## Standard Derivatives\n1. d/dx (x^n) = n * x^(n-1)\n2. d/dx (sin x) = cos x\n3. d/dx (cos x) = -sin x\n4. d/dx (e^x) = e^x\n5. d/dx (ln x) = 1/x\n\n## Product \u0026 Quotient Rules\n- **(fg)\u0027** = f\u0027g + fg\u0027\n- **(f/g)\u0027** = (f\u0027g - fg\u0027) / g^2"
-                      },
-                      {
                           "id":  "mat101-20261211010529305",
                           "courseId":  "mat101",
                           "title":  "Calculus-10th-Edition-Howard-Anton",
-                          "category":  "Lecture",
+                          "category":  "Book",
                           "lectureNo":  "",
                           "filePath":  "uploads/Semester-1/MAT101/Calculus-10th-Edition-Howard-Anton.pdf",
                           "fileName":  "Calculus-10th-Edition-Howard-Anton.pdf",
@@ -188,7 +155,7 @@ window.VAULT_DATA = {
                           "id":  "mat101-20261211010529318",
                           "courseId":  "mat101",
                           "title":  "IMG_20260627_110323",
-                          "category":  "Lecture",
+                          "category":  "HomeWork",
                           "lectureNo":  "",
                           "filePath":  "uploads/Semester-1/MAT101/IMG_20260627_110323.jpg",
                           "fileName":  "IMG_20260627_110323.jpg",
@@ -203,7 +170,7 @@ window.VAULT_DATA = {
                           "id":  "mat101-20261211010529321",
                           "courseId":  "mat101",
                           "title":  "MAT 101-summer26",
-                          "category":  "Lecture",
+                          "category":  "Outline",
                           "lectureNo":  "",
                           "filePath":  "uploads/Semester-1/MAT101/MAT 101-summer26.pdf",
                           "fileName":  "MAT 101-summer26.pdf",
