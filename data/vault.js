@@ -405,6 +405,51 @@ window.VAULT_DATA = {
 
                                    ],
                           "description":  ""
+                      },
+                      {
+                          "id":  "eng101-20261211011551567",
+                          "courseId":  "eng101",
+                          "title":  "ENG 7101 Course Outline_Summer 2026  (1).docx",
+                          "category":  "Outline",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-1/ENG101/ENG 7101 Course Outline_Summer 2026  (1).docx.pdf",
+                          "fileName":  "ENG 7101 Course Outline_Summer 2026  (1).docx.pdf",
+                          "fileSize":  "329.3 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "eng101-20261211011551579",
+                          "courseId":  "eng101",
+                          "title":  "Formal Application Wrting (2)",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-1/ENG101/Formal Application Wrting (2).docx",
+                          "fileName":  "Formal Application Wrting (2).docx",
+                          "fileSize":  "12.0 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "eng101-20261211011551584",
+                          "courseId":  "eng101",
+                          "title":  "Updated ENG 7101 Course Compilation Summer 2026 (2) (1)",
+                          "category":  "Book",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-1/ENG101/Updated ENG 7101 Course Compilation Summer 2026 (2) (1).docx",
+                          "fileName":  "Updated ENG 7101 Course Compilation Summer 2026 (2) (1).docx",
+                          "fileSize":  "1.1 MB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
                       }
                   ]
 };
