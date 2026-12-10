@@ -137,12 +137,26 @@
     renderAll();
   }
 
+  function getSemesterLabel(sem) {
+    if (!sem) return '';
+    if (sem.number) {
+      return sem.name ? `Semester ${sem.number} (${sem.name})` : `Semester ${sem.number}`;
+    }
+    return sem.name || sem.id || '';
+  }
+
+  function getSemesterShort(sem) {
+    if (!sem) return '';
+    return sem.number ? `Semester ${sem.number}` : (sem.name || sem.id || '');
+  }
+
   function renderSemesterDropdown() {
     const select = $('semesterFilterSelect');
+    const sorted = data.semesters.slice().sort((a, b) => (a.number || 0) - (b.number || 0));
     select.innerHTML =
       `<option value="All">All Semesters</option>` +
-      data.semesters
-        .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`)
+      sorted
+        .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(getSemesterLabel(s))}</option>`)
         .join('');
     select.value = state.activeSemesterId;
   }
@@ -388,7 +402,7 @@
                     <article class="course-card" style="--course-color:${escapeHtml(c.color || '#6366f1')}" data-open-course="${escapeHtml(c.id)}">
                       <div class="course-card-top">
                         <span class="course-code-badge">${escapeHtml(c.code)}</span>
-                        <span class="course-semester-tag">${escapeHtml(sem ? sem.name : '')} &bull; ${c.credits || 3} Cr</span>
+                        <span class="course-semester-tag">${escapeHtml(getSemesterShort(sem))} &bull; ${c.credits || 3} Cr</span>
                       </div>
                       <div>
                         <h3 class="course-card-title">${escapeHtml(c.title)}</h3>
@@ -435,6 +449,7 @@
   }
 
   function renderSemestersView(root) {
+    const sorted = data.semesters.slice().sort((a, b) => (a.number || 0) - (b.number || 0));
     root.innerHTML = `
       <div class="page-header">
         <div>
@@ -444,22 +459,19 @@
       </div>
 
       <div class="semesters-grid">
-        ${data.semesters
+        ${sorted
           .map((sem) => {
             const semCourses = data.courses.filter((c) => c.semesterId === sem.id);
             const courseIds = new Set(semCourses.map((c) => c.id));
             const matCount = data.materials.filter((m) => courseIds.has(m.courseId)).length;
-            const statusLower = (sem.status || '').toLowerCase();
-            const statusClass =
-              statusLower === 'completed' ? 'completed' : statusLower === 'upcoming' ? 'upcoming' : '';
+            const titleText = getSemesterShort(sem);
             return `
               <article class="semester-card" data-pick-sem="${escapeHtml(sem.id)}">
                 <div class="course-card-top">
-                  <span class="course-code-badge">${escapeHtml(sem.label || `${semCourses.length} Courses`)}</span>
-                  <span class="status-pill ${statusClass}">${escapeHtml(sem.status || 'Active')}</span>
+                  <span class="course-code-badge">${escapeHtml(titleText)}</span>
+                  ${sem.name ? `<span class="course-semester-tag">${escapeHtml(sem.name)}</span>` : ''}
                 </div>
-                <h3 class="course-card-title">${escapeHtml(sem.name)}</h3>
-                <p class="muted-text small" style="margin:0;">${escapeHtml(sem.description || '')}</p>
+                <h3 class="course-card-title">${escapeHtml(titleText)}</h3>
                 <div class="muted-text small" style="margin-top:auto;padding-top:6px;">
                   ${semCourses.length} course${semCourses.length === 1 ? '' : 's'} &bull; ${matCount} material${matCount === 1 ? '' : 's'}
                 </div>
@@ -523,7 +535,7 @@
             <span class="course-code-badge">${escapeHtml(course.code)}</span>
             <h1 class="page-title" style="margin-top:8px;">${escapeHtml(course.title)}</h1>
             <div class="course-hero-meta">
-              ${sem ? `<span>${escapeHtml(sem.name)}</span>` : ''}
+              ${sem ? `<span>${escapeHtml(getSemesterLabel(sem))}</span>` : ''}
               <span>&bull; ${course.credits || 3} Credits</span>
               ${course.instructor ? `<span>&bull; Instructor: ${escapeHtml(course.instructor)}</span>` : ''}
               <span>&bull; ${courseMats.length} Materials</span>
@@ -650,7 +662,7 @@
           <button class="command-item" data-jump-course="${escapeHtml(c.id)}">
             <span class="course-nav-dot" style="background:${escapeHtml(c.color || '#6366f1')}"></span>
             <span><strong>${escapeHtml(c.code)}</strong> — ${escapeHtml(c.title)}</span>
-            <span class="muted-text small" style="margin-left:auto;">${escapeHtml(sem ? sem.name : '')}</span>
+            <span class="muted-text small" style="margin-left:auto;">${escapeHtml(getSemesterShort(sem))}</span>
           </button>
         `;
       }).join('');
