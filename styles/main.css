@@ -357,6 +357,11 @@ textarea {
   border: 1px solid var(--border);
 }
 
+.status-pill.upcoming {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
 .semesters-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

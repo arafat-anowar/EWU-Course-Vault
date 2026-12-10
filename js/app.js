@@ -375,43 +375,54 @@
       <div class="section-header">
         <h2 class="section-title">Courses</h2>
       </div>
-      <div class="courses-grid">
-        ${courses
-          .map((c) => {
-            const sem = getSemester(c.semesterId);
-            const mats = data.materials.filter((m) => m.courseId === c.id);
-            const done = mats.filter((m) => isStudied(m.id)).length;
-            const pct = mats.length ? Math.round((done / mats.length) * 100) : 0;
-            return `
-              <article class="course-card" style="--course-color:${escapeHtml(c.color || '#6366f1')}" data-open-course="${escapeHtml(c.id)}">
-                <div class="course-card-top">
-                  <span class="course-code-badge">${escapeHtml(c.code)}</span>
-                  <span class="course-semester-tag">${escapeHtml(sem ? sem.name : '')} &bull; ${c.credits || 3} Cr</span>
-                </div>
-                <div>
-                  <h3 class="course-card-title">${escapeHtml(c.title)}</h3>
-                  <div class="course-card-instructor">${escapeHtml(c.instructor || '')}</div>
-                </div>
-                <div class="course-progress-wrap">
-                  <div class="course-progress-labels">
-                    <span>${mats.length} material${mats.length === 1 ? '' : 's'}</span>
-                    <span>${done}/${mats.length} studied</span>
-                  </div>
-                  <div class="progress-track">
-                    <div class="progress-fill" style="width:${pct}%;background:${escapeHtml(c.color || '#6366f1')}"></div>
-                  </div>
-                </div>
-              </article>
-            `;
-          })
-          .join('')}
-      </div>
+      ${
+        courses.length
+          ? `<div class="courses-grid">
+              ${courses
+                .map((c) => {
+                  const sem = getSemester(c.semesterId);
+                  const mats = data.materials.filter((m) => m.courseId === c.id);
+                  const done = mats.filter((m) => isStudied(m.id)).length;
+                  const pct = mats.length ? Math.round((done / mats.length) * 100) : 0;
+                  return `
+                    <article class="course-card" style="--course-color:${escapeHtml(c.color || '#6366f1')}" data-open-course="${escapeHtml(c.id)}">
+                      <div class="course-card-top">
+                        <span class="course-code-badge">${escapeHtml(c.code)}</span>
+                        <span class="course-semester-tag">${escapeHtml(sem ? sem.name : '')} &bull; ${c.credits || 3} Cr</span>
+                      </div>
+                      <div>
+                        <h3 class="course-card-title">${escapeHtml(c.title)}</h3>
+                        <div class="course-card-instructor">${escapeHtml(c.instructor || '')}</div>
+                      </div>
+                      <div class="course-progress-wrap">
+                        <div class="course-progress-labels">
+                          <span>${mats.length} material${mats.length === 1 ? '' : 's'}</span>
+                          <span>${done}/${mats.length} studied</span>
+                        </div>
+                        <div class="progress-track">
+                          <div class="progress-fill" style="width:${pct}%;background:${escapeHtml(c.color || '#6366f1')}"></div>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                })
+                .join('')}
+            </div>`
+          : `<div class="empty-state">
+              <h4>No courses uploaded for this semester yet</h4>
+              <p>Courses and lecture materials for this semester will appear here once added by the owner.</p>
+            </div>`
+      }
 
       <div class="section-header">
         <h2 class="section-title">Latest Uploads</h2>
         <button class="btn btn-ghost btn-sm" id="dashSeeAllMatsBtn">View All &rarr;</button>
       </div>
-      <div id="dashRecentList" class="materials-list">${recentMats.map(renderMaterialRow).join('')}</div>
+      ${
+        recentMats.length
+          ? `<div id="dashRecentList" class="materials-list">${recentMats.map(renderMaterialRow).join('')}</div>`
+          : `<div class="empty-state"><p>No materials uploaded for this semester yet.</p></div>`
+      }
     `;
 
     $('dashViewSemestersBtn').onclick = () => navigateTo('semesters');
@@ -438,17 +449,19 @@
             const semCourses = data.courses.filter((c) => c.semesterId === sem.id);
             const courseIds = new Set(semCourses.map((c) => c.id));
             const matCount = data.materials.filter((m) => courseIds.has(m.courseId)).length;
-            const statusClass = (sem.status || '').toLowerCase() === 'completed' ? 'completed' : '';
+            const statusLower = (sem.status || '').toLowerCase();
+            const statusClass =
+              statusLower === 'completed' ? 'completed' : statusLower === 'upcoming' ? 'upcoming' : '';
             return `
               <article class="semester-card" data-pick-sem="${escapeHtml(sem.id)}">
                 <div class="course-card-top">
-                  <span class="course-code-badge">${semCourses.length} Courses</span>
+                  <span class="course-code-badge">${escapeHtml(sem.label || `${semCourses.length} Courses`)}</span>
                   <span class="status-pill ${statusClass}">${escapeHtml(sem.status || 'Active')}</span>
                 </div>
                 <h3 class="course-card-title">${escapeHtml(sem.name)}</h3>
                 <p class="muted-text small" style="margin:0;">${escapeHtml(sem.description || '')}</p>
                 <div class="muted-text small" style="margin-top:auto;padding-top:6px;">
-                  ${matCount} total material${matCount === 1 ? '' : 's'}
+                  ${semCourses.length} course${semCourses.length === 1 ? '' : 's'} &bull; ${matCount} material${matCount === 1 ? '' : 's'}
                 </div>
               </article>
             `;

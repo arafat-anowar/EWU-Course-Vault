@@ -37,16 +37,25 @@
 
     semesters: [
       {
-        id: 'fall-2026',
-        name: 'Fall 2026',
-        status: 'Current',
-        description: 'Active semester lectures, slides, labs, and midterm/final prep.',
-      },
-      {
         id: 'summer-2026',
         name: 'Summer 2026',
+        label: 'Semester 1 (Admission)',
         status: 'Completed',
-        description: 'Archived courses and study materials from Summer 2026.',
+        description: 'Admission semester at EWU — Summer 2026 courses and study materials.',
+      },
+      {
+        id: 'fall-2026',
+        name: 'Fall 2026',
+        label: 'Semester 2',
+        status: 'Current',
+        description: 'Current active semester — Fall 2026 lectures, slides, labs, and exam prep.',
+      },
+      {
+        id: 'spring-2027',
+        name: 'Spring 2027',
+        label: 'Semester 3',
+        status: 'Upcoming',
+        description: 'Upcoming Spring 2027 semester courses and materials.',
       },
     ],
 

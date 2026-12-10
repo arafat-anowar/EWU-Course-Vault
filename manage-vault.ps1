@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Owner-only helper for EWU Course Vault.
   Lets you add a Semester, add a Course, or upload/copy a Material file
