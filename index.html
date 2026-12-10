@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EWU Course Vault — University Lectures &amp; Study Hub</title>
-  <meta name="description" content="Modern personal university lecture, slide, note, and assignment vault for East West University students." />
+  <title>EWU Course Vault — University Lectures &amp; Study Materials</title>
+  <meta name="description" content="Official read-only course, semester, lecture, and study material archive for East West University." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -15,7 +15,7 @@
     <!-- Mobile Sidebar Overlay -->
     <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
 
-    <!-- Sidebar Navigation -->
+    <!-- Sidebar Navigation (Read-Only Archive) -->
     <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
       <div class="sidebar-brand">
         <div class="brand-logo" aria-hidden="true">
@@ -26,25 +26,21 @@
         </div>
         <div class="brand-text">
           <span class="brand-title">EWU Vault</span>
-          <span class="brand-sub">Course &amp; Lecture Hub</span>
+          <span class="brand-sub">Public Lecture Archive</span>
         </div>
         <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close menu">&times;</button>
       </div>
 
-      <div class="sidebar-quick-actions">
-        <button id="quickUploadBtn" class="btn btn-primary btn-block">
-          <span>+ Upload Lecture / File</span>
-        </button>
-        <button id="quickNoteBtn" class="btn btn-secondary btn-block">
-          <span>Write Quick Note</span>
-        </button>
-      </div>
-
       <nav class="sidebar-nav">
-        <div class="nav-section-label">Workspace</div>
+        <div class="nav-section-label">Browse Vault</div>
         <button class="nav-item active" data-view="dashboard">
           <span class="nav-icon" data-icon="home"></span>
-          <span>Dashboard</span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="semesters">
+          <span class="nav-icon" data-icon="calendar"></span>
+          <span>Semesters</span>
+          <span id="badgeSemCount" class="nav-badge">0</span>
         </button>
         <button class="nav-item" data-view="all-materials">
           <span class="nav-icon" data-icon="layers"></span>
@@ -53,36 +49,24 @@
         </button>
         <button class="nav-item" data-view="starred">
           <span class="nav-icon" data-icon="star"></span>
-          <span>Starred</span>
+          <span>My Bookmarks</span>
           <span id="badgeStarCount" class="nav-badge">0</span>
-        </button>
-        <button class="nav-item" data-view="deadlines">
-          <span class="nav-icon" data-icon="calendar"></span>
-          <span>Deadlines &amp; Tasks</span>
-          <span id="badgeTaskCount" class="nav-badge">0</span>
         </button>
 
         <div class="nav-section-row">
-          <span class="nav-section-label">My Courses</span>
-          <button id="addCourseSidebarBtn" class="icon-btn-sm" title="Add Course" aria-label="Add Course">+</button>
+          <span class="nav-section-label">Courses</span>
         </div>
         <div id="sidebarCourseList" class="sidebar-course-list"></div>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="storage-pill" id="storageIndicator" title="Local browser storage usage">
-          <div class="storage-pill-head">
-            <span data-icon="database"></span>
-            <span id="storageUsageText">0 B stored</span>
-          </div>
-          <div class="storage-bar">
-            <div id="storageBarFill" class="storage-bar-fill" style="width: 2%"></div>
+        <div class="readonly-pill">
+          <span class="readonly-dot"></span>
+          <div class="readonly-text">
+            <strong>Read-Only Archive</strong>
+            <span id="ownerFooterLabel">Maintained by Owner</span>
           </div>
         </div>
-        <button class="nav-item" data-view="settings">
-          <span class="nav-icon" data-icon="settings"></span>
-          <span>Backup &amp; Settings</span>
-        </button>
       </div>
     </aside>
 
@@ -96,7 +80,7 @@
           </button>
           <button id="commandSearchBtn" class="search-trigger" type="button" title="Search everywhere (Ctrl+K)">
             <span data-icon="search"></span>
-            <span class="search-placeholder">Search lectures, courses, tags, PDFs...</span>
+            <span class="search-placeholder">Search semesters, courses, lectures, tags...</span>
             <kbd class="kbd">Ctrl K</kbd>
           </button>
         </div>
@@ -108,9 +92,6 @@
           <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
             <span id="themeIconSlot"></span>
           </button>
-          <button id="topAddCourseBtn" class="btn btn-ghost btn-sm hide-xs">
-            + Course
-          </button>
         </div>
       </header>
 
@@ -119,256 +100,8 @@
     </div>
   </div>
 
-  <!-- Bulk Action Bar -->
-  <div id="bulkBar" class="bulk-bar hidden">
-    <span id="bulkCountText">0 selected</span>
-    <div class="bulk-actions">
-      <button id="bulkStudyBtn" class="btn btn-sm btn-ghost">Mark Studied</button>
-      <button id="bulkStarBtn" class="btn btn-sm btn-ghost">Toggle Star</button>
-      <button id="bulkDeleteBtn" class="btn btn-sm btn-danger">Delete Selected</button>
-      <button id="bulkClearBtn" class="btn btn-sm btn-ghost">Cancel</button>
-    </div>
-  </div>
-
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
-
-  <!-- MODAL: Upload File / Add Link -->
-  <div id="uploadModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
-    <div class="modal modal-lg">
-      <div class="modal-header">
-        <h3 id="uploadModalTitle">Upload Lecture or Material</h3>
-        <button class="icon-btn modal-close" data-close-modal="uploadModal" aria-label="Close">&times;</button>
-      </div>
-      <form id="uploadForm" class="modal-body">
-        <div class="tab-switch">
-          <button type="button" class="tab-btn active" data-upload-mode="file">Upload File(s)</button>
-          <button type="button" class="tab-btn" data-upload-mode="link">Add Video / Web Link</button>
-        </div>
-
-        <div id="uploadFilePane">
-          <div id="dropZone" class="drop-zone" tabindex="0">
-            <input id="fileInput" type="file" multiple hidden />
-            <div class="drop-zone-icon" data-icon="upload"></div>
-            <p class="drop-zone-title">Drag &amp; drop PDFs, slides, notes, videos, or code here</p>
-            <p class="drop-zone-sub">Or <button type="button" id="browseFilesBtn" class="link-btn">browse files</button> from your device (stored locally in IndexedDB)</p>
-            <div id="selectedFilesList" class="selected-files-list"></div>
-          </div>
-        </div>
-
-        <div id="uploadLinkPane" class="hidden">
-          <div class="form-group">
-            <label for="linkUrlInput">Resource URL (YouTube, Google Drive, GitHub, Docs)</label>
-            <input id="linkUrlInput" type="url" class="input" placeholder="https://www.youtube.com/watch?v=..." />
-          </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="matCourseSelect">Course *</label>
-            <select id="matCourseSelect" class="input" required></select>
-          </div>
-          <div class="form-group">
-            <label for="matCategorySelect">Category</label>
-            <select id="matCategorySelect" class="input">
-              <option value="Lecture">Lecture</option>
-              <option value="Slide">Slide</option>
-              <option value="Note">Note</option>
-              <option value="Lab">Lab</option>
-              <option value="Assignment">Assignment</option>
-              <option value="Past Paper">Past Paper</option>
-              <option value="Reference">Reference / Book</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="matTitleInput">Title <span class="muted-text">(optional for multi-file)</span></label>
-            <input id="matTitleInput" type="text" class="input" placeholder="e.g. Lecture 05: Binary Trees" />
-          </div>
-          <div class="form-group">
-            <label for="matLectureNoInput">Lecture / Week #</label>
-            <input id="matLectureNoInput" type="text" class="input" placeholder="e.g. 05 or Week 3" />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="matTagsInput">Tags (comma separated)</label>
-          <input id="matTagsInput" type="text" class="input" placeholder="midterm, trees, important, chapter-4" />
-        </div>
-
-        <div class="form-group">
-          <label for="matDescInput">Notes / Summary</label>
-          <textarea id="matDescInput" class="input" rows="2" placeholder="Key topics covered in this material..."></textarea>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" data-close-modal="uploadModal">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="uploadSubmitBtn">Save to Vault</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: Quick Markdown Note Composer -->
-  <div id="noteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
-    <div class="modal modal-lg">
-      <div class="modal-header">
-        <h3 id="noteModalTitle">Write Lecture Note (Markdown)</h3>
-        <button class="icon-btn modal-close" data-close-modal="noteModal" aria-label="Close">&times;</button>
-      </div>
-      <form id="noteForm" class="modal-body">
-        <input type="hidden" id="noteEditId" />
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="noteCourseSelect">Course *</label>
-            <select id="noteCourseSelect" class="input" required></select>
-          </div>
-          <div class="form-group">
-            <label for="noteCategorySelect">Category</label>
-            <select id="noteCategorySelect" class="input">
-              <option value="Note">Note</option>
-              <option value="Lecture">Lecture</option>
-              <option value="Lab">Lab</option>
-              <option value="Assignment">Assignment</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="noteTitleInput">Note Title *</label>
-            <input id="noteTitleInput" type="text" class="input" required placeholder="e.g. Lecture 06 Summary: Graph BFS & DFS" />
-          </div>
-          <div class="form-group">
-            <label for="noteTagsInput">Tags</label>
-            <input id="noteTagsInput" type="text" class="input" placeholder="bfs, dfs, final-exam" />
-          </div>
-        </div>
-        <div class="form-group">
-          <div class="note-editor-head">
-            <label for="noteContentInput">Markdown Content *</label>
-            <button type="button" id="toggleNotePreviewBtn" class="btn btn-ghost btn-xs">Preview</button>
-          </div>
-          <textarea id="noteContentInput" class="input code-textarea" rows="11" required placeholder="# Lecture Summary&#10;&#10;- Key point 1&#10;- Key point 2&#10;&#10;```cpp&#10;// Code snippet&#10;```"></textarea>
-          <div id="noteLivePreview" class="md-body note-live-preview hidden"></div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" data-close-modal="noteModal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Note</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: Add / Edit Course -->
-  <div id="courseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="courseModalTitle">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="courseModalTitle">Add New Course</h3>
-        <button class="icon-btn modal-close" data-close-modal="courseModal" aria-label="Close">&times;</button>
-      </div>
-      <form id="courseForm" class="modal-body">
-        <input type="hidden" id="courseEditId" />
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="courseCodeInput">Course Code *</label>
-            <input id="courseCodeInput" type="text" class="input" required placeholder="e.g. CSE207" />
-          </div>
-          <div class="form-group">
-            <label for="courseDeptInput">Department</label>
-            <input id="courseDeptInput" type="text" class="input" placeholder="e.g. CSE, EEE, BBA" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="courseTitleInput">Course Title *</label>
-          <input id="courseTitleInput" type="text" class="input" required placeholder="e.g. Data Structures" />
-        </div>
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="courseSemesterInput">Semester *</label>
-            <input id="courseSemesterInput" type="text" class="input" required placeholder="e.g. Fall 2026" />
-          </div>
-          <div class="form-group">
-            <label for="courseCreditsInput">Credits</label>
-            <input id="courseCreditsInput" type="number" step="0.5" min="0" max="10" class="input" value="3.0" />
-          </div>
-        </div>
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="courseInstructorInput">Instructor</label>
-            <input id="courseInstructorInput" type="text" class="input" placeholder="e.g. Dr. Taskeed Jabid" />
-          </div>
-          <div class="form-group">
-            <label>Accent Color</label>
-            <div id="colorPickerRow" class="color-picker-row"></div>
-            <input type="hidden" id="courseColorInput" value="#6366f1" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="courseDescInput">Course Description / Syllabus Notes</label>
-          <textarea id="courseDescInput" class="input" rows="2" placeholder="Course outline, grading policy, room/section..."></textarea>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" data-close-modal="courseModal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Course</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: Edit Material Metadata -->
-  <div id="editMaterialModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editMaterialTitle">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="editMaterialTitle">Edit Material Details</h3>
-        <button class="icon-btn modal-close" data-close-modal="editMaterialModal" aria-label="Close">&times;</button>
-      </div>
-      <form id="editMaterialForm" class="modal-body">
-        <input type="hidden" id="editMatId" />
-        <div class="form-group">
-          <label for="editMatTitleInput">Title *</label>
-          <input id="editMatTitleInput" type="text" class="input" required />
-        </div>
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="editMatCourseSelect">Course</label>
-            <select id="editMatCourseSelect" class="input"></select>
-          </div>
-          <div class="form-group">
-            <label for="editMatCategorySelect">Category</label>
-            <select id="editMatCategorySelect" class="input">
-              <option value="Lecture">Lecture</option>
-              <option value="Slide">Slide</option>
-              <option value="Note">Note</option>
-              <option value="Lab">Lab</option>
-              <option value="Assignment">Assignment</option>
-              <option value="Past Paper">Past Paper</option>
-              <option value="Reference">Reference / Book</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="editMatLectureInput">Lecture / Week #</label>
-            <input id="editMatLectureInput" type="text" class="input" />
-          </div>
-          <div class="form-group">
-            <label for="editMatTagsInput">Tags</label>
-            <input id="editMatTagsInput" type="text" class="input" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="editMatDescInput">Notes / Summary</label>
-          <textarea id="editMatDescInput" class="input" rows="3"></textarea>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" data-close-modal="editMaterialModal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Update Material</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <!-- MODAL: Preview Material -->
   <div id="previewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
@@ -387,61 +120,22 @@
     </div>
   </div>
 
-  <!-- MODAL: Add Deadline / Task -->
-  <div id="taskModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="taskModalTitle">Add Assignment / Exam Deadline</h3>
-        <button class="icon-btn modal-close" data-close-modal="taskModal" aria-label="Close">&times;</button>
-      </div>
-      <form id="taskForm" class="modal-body">
-        <div class="form-group">
-          <label for="taskTitleInput">Task / Exam Title *</label>
-          <input id="taskTitleInput" type="text" class="input" required placeholder="e.g. CSE207 Midterm Exam or Lab 04 Submission" />
-        </div>
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="taskCourseSelect">Course</label>
-            <select id="taskCourseSelect" class="input"></select>
-          </div>
-          <div class="form-group">
-            <label for="taskDueInput">Due Date *</label>
-            <input id="taskDueInput" type="date" class="input" required />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="taskPrioritySelect">Priority</label>
-          <select id="taskPrioritySelect" class="input">
-            <option value="high">High (Urgent / Exam)</option>
-            <option value="medium" selected>Medium</option>
-            <option value="low">Low</option>
-          </select>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" data-close-modal="taskModal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Add Task</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- MODAL: Command Palette Global Search -->
   <div id="searchModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Global Search">
     <div class="modal modal-search">
       <div class="command-search-bar">
         <span data-icon="search"></span>
-        <input id="globalSearchInput" type="text" placeholder="Type to search courses, lecture titles, tags, file names..." autocomplete="off" />
+        <input id="globalSearchInput" type="text" placeholder="Type to search semesters, courses, lecture titles, tags..." autocomplete="off" />
         <button class="icon-btn" data-close-modal="searchModal" aria-label="Close">&times;</button>
       </div>
       <div id="globalSearchResults" class="command-results"></div>
     </div>
   </div>
 
-  <!-- Scripts (classic order so both file:// and http(s):// work seamlessly) -->
+  <!-- Scripts -->
+  <script src="data/vault.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/markdown.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/seed.js"></script>
   <script src="js/preview.js"></script>
   <script src="js/app.js"></script>
 </body>
