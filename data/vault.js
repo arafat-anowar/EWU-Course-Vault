@@ -155,7 +155,7 @@ window.VAULT_DATA = {
                           "id":  "mat101-20261211010529318",
                           "courseId":  "mat101",
                           "title":  "IMG_20260627_110323",
-                          "category":  "HomeWork",
+                          "category":  "Assignment",
                           "lectureNo":  "",
                           "filePath":  "uploads/Semester-1/MAT101/IMG_20260627_110323.jpg",
                           "fileName":  "IMG_20260627_110323.jpg",
