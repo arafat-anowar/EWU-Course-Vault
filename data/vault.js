@@ -450,6 +450,351 @@ window.VAULT_DATA = {
 
                                    ],
                           "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190602604",
+                          "courseId":  "sta102",
+                          "title":  "STA102_01",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/STA102_01.pdf",
+                          "fileName":  "STA102_01.pdf",
+                          "fileSize":  "210.8 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190602612",
+                          "courseId":  "sta102",
+                          "title":  "STA102_02",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/STA102_02.pdf",
+                          "fileName":  "STA102_02.pdf",
+                          "fileSize":  "1.6 MB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190602615",
+                          "courseId":  "sta102",
+                          "title":  "STA102_03",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/STA102_03.pdf",
+                          "fileName":  "STA102_03.pdf",
+                          "fileSize":  "3.4 MB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190602619",
+                          "courseId":  "sta102",
+                          "title":  "STA102_04",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/STA102_04.pdf",
+                          "fileName":  "STA102_04.pdf",
+                          "fileSize":  "2.6 MB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190602622",
+                          "courseId":  "sta102",
+                          "title":  "STA102_05",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/STA102_05.pdf",
+                          "fileName":  "STA102_05.pdf",
+                          "fileSize":  "375.6 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190602624",
+                          "courseId":  "sta102",
+                          "title":  "STA102_06",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/STA102_06.pdf",
+                          "fileName":  "STA102_06.pdf",
+                          "fileSize":  "315.7 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190602627",
+                          "courseId":  "sta102",
+                          "title":  "STA102_07",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/STA102_07.pdf",
+                          "fileName":  "STA102_07.pdf",
+                          "fileSize":  "300.3 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190602629",
+                          "courseId":  "sta102",
+                          "title":  "STA102_08",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/STA102_08.pdf",
+                          "fileName":  "STA102_08.pdf",
+                          "fileSize":  "403.3 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190602637",
+                          "courseId":  "sta102",
+                          "title":  "STA102_09",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/STA102_09.pdf",
+                          "fileName":  "STA102_09.pdf",
+                          "fileSize":  "3.1 MB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190602645",
+                          "courseId":  "sta102",
+                          "title":  "STA102_10",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/STA102_10.pdf",
+                          "fileName":  "STA102_10.pdf",
+                          "fileSize":  "463.5 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190602652",
+                          "courseId":  "sta102",
+                          "title":  "STA102_11",
+                          "category":  "Lecture",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/STA102_11.pdf",
+                          "fileName":  "STA102_11.pdf",
+                          "fileSize":  "355.1 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190618116",
+                          "courseId":  "sta102",
+                          "title":  "Assignment_2_STA102",
+                          "category":  "Assignment",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/Assignment_2_STA102.pdf",
+                          "fileName":  "Assignment_2_STA102.pdf",
+                          "fileSize":  "120.4 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190618119",
+                          "courseId":  "sta102",
+                          "title":  "Assignment_3_STA102",
+                          "category":  "Assignment",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/Assignment_3_STA102.pdf",
+                          "fileName":  "Assignment_3_STA102.pdf",
+                          "fileSize":  "97.4 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190618129",
+                          "courseId":  "sta102",
+                          "title":  "Assignment_4_STA102",
+                          "category":  "Assignment",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/Assignment_4_STA102.pdf",
+                          "fileName":  "Assignment_4_STA102.pdf",
+                          "fileSize":  "132.1 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190618136",
+                          "courseId":  "sta102",
+                          "title":  "Assignment_5_STA102",
+                          "category":  "Assignment",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/Assignment_5_STA102.pdf",
+                          "fileName":  "Assignment_5_STA102.pdf",
+                          "fileSize":  "85.3 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190618139",
+                          "courseId":  "sta102",
+                          "title":  "Assignment-1-STA102",
+                          "category":  "Assignment",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/Assignment-1-STA102.pdf",
+                          "fileName":  "Assignment-1-STA102.pdf",
+                          "fileSize":  "426.7 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190646281",
+                          "courseId":  "sta102",
+                          "title":  "STA102-Course Outline Fall 26 S 15",
+                          "category":  "Outline",
+                          "lectureNo":  "Outline",
+                          "filePath":  "uploads/Semester-2/STA102/STA102-Course Outline Fall 26 S 15.pdf",
+                          "fileName":  "STA102-Course Outline Fall 26 S 15.pdf",
+                          "fileSize":  "182.4 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190710517",
+                          "courseId":  "sta102",
+                          "title":  "Inverse normal Table",
+                          "category":  "Note",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/Inverse normal Table.pdf",
+                          "fileName":  "Inverse normal Table.pdf",
+                          "fileSize":  "5.1 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190710522",
+                          "courseId":  "sta102",
+                          "title":  "Michael Baron - Probability and Statistics for Computer Scientists (2019, Chapman and Hall_CRC) - libgen.li",
+                          "category":  "Book",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/Michael Baron - Probability and Statistics for Computer Scientists (2019, Chapman and Hall_CRC) - libgen.li.pdf",
+                          "fileName":  "Michael Baron - Probability and Statistics for Computer Scientists (2019, Chapman and Hall_CRC) - libgen.li.pdf",
+                          "fileSize":  "8.0 MB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190710527",
+                          "courseId":  "sta102",
+                          "title":  "Ronald E. Walpole, Raymond H. Myers, Sharon L. Myers, Keying Ye - Probability \u0026 Statistics for Engineers \u0026 Scientists, 9th Edition (2010, Pearson Education) - libgen.li",
+                          "category":  "Book",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/Ronald E. Walpole, Raymond H. Myers, Sharon L. Myers, Keying Ye - Probability \u0026 Statistics for Engineers \u0026 Scientists, 9th Edition (2010, Pearson Education) - libgen.li.pdf",
+                          "fileName":  "Ronald E. Walpole, Raymond H. Myers, Sharon L. Myers, Keying Ye - Probability \u0026 Statistics for Engineers \u0026 Scientists, 9th Edition (2010, Pearson Education) - libgen.li.pdf",
+                          "fileSize":  "6.0 MB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190734579",
+                          "courseId":  "sta102",
+                          "title":  "t (Student\u0027s) table",
+                          "category":  "Note",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/t (Student\u0027s) table.pdf",
+                          "fileName":  "t (Student\u0027s) table.pdf",
+                          "fileSize":  "33.0 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190734586",
+                          "courseId":  "sta102",
+                          "title":  "z_table",
+                          "category":  "Note",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/z_table.pdf",
+                          "fileName":  "z_table.pdf",
+                          "fileSize":  "60.8 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
+                      },
+                      {
+                          "id":  "sta102-20261211190748322",
+                          "courseId":  "sta102",
+                          "title":  "Inverse normal Table",
+                          "category":  "Note",
+                          "lectureNo":  "",
+                          "filePath":  "uploads/Semester-2/STA102/Inverse normal Table.pdf",
+                          "fileName":  "Inverse normal Table.pdf",
+                          "fileSize":  "5.1 KB",
+                          "date":  "2026-12-11",
+                          "tags":  [
+
+                                   ],
+                          "description":  ""
                       }
                   ]
 };
