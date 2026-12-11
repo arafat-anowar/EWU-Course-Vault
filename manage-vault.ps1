@@ -48,6 +48,28 @@ function Slugify($text) {
   return ($text.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')
 }
 
+function Pick-Category($defaultCat = 'Lecture') {
+  $cats = @('Lecture', 'Note', 'Lab', 'Assignment', 'Book', 'Term Paper', 'Project')
+  Write-Host "`n--- Pick Category ---" -ForegroundColor Cyan
+  for ($i = 0; $i -lt $cats.Count; $i++) {
+    Write-Host ("  [{0}] {1}" -f ($i + 1), $cats[$i])
+  }
+  $in = Read-Host "Choose 1-$($cats.Count) [$defaultCat]"
+  if ([string]::IsNullOrWhiteSpace($in)) { return $defaultCat }
+  $idx = 0
+  if ([int]::TryParse($in, [ref]$idx) -and $idx -ge 1 -and $idx -le $cats.Count) {
+    return $cats[$idx - 1]
+  }
+  return $in.Trim()
+}
+
+function Normalize-Url($rawUrl) {
+  $u = $rawUrl.Trim()
+  if (-not $u) { return '' }
+  if ($u -notmatch '^https?://') { $u = "https://$u" }
+  return $u
+}
+
 function Pick-FromList($items, $labelScript, $title) {
   $arr = @($items)
   if ($arr.Count -eq 0) {
@@ -227,8 +249,7 @@ function Upload-MaterialFile($vault) {
   $semFolder = if ($sem) { "Semester-$($sem.number)" } else { "General" }
   $courseFolder = $c.code
 
-  $category = Read-Host "Category (Lecture/Slide/Note/Lab/Assignment/Past Paper/Reference) [Lecture]"
-  if ([string]::IsNullOrWhiteSpace($category)) { $category = 'Lecture' }
+  $category = Pick-Category 'Lecture'
   $tagsRaw = Read-Host "Tags comma-separated (optional)"
   $tags = @($tagsRaw -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 
@@ -275,17 +296,25 @@ function Add-ExternalLink($vault) {
   $c = Pick-FromList $vault.courses { param($x) "$($x.code) - $($x.title)" } "Pick Course for Link"
   if (-not $c) { return }
 
-  $title = Read-Host "Material Title"
-  $url = Read-Host "URL (YouTube / Google Drive / GitHub)"
-  $category = Read-Host "Category [Lecture]"
-  if ([string]::IsNullOrWhiteSpace($category)) { $category = 'Lecture' }
+  $title = (Read-Host "Material Title").Trim()
+  if (-not $title) {
+    Write-Host "Title cannot be empty." -ForegroundColor Red
+    return
+  }
+  $rawUrl = Read-Host "URL (YouTube / Google Drive / GitHub / Web)"
+  $url = Normalize-Url $rawUrl
+  if (-not $url) {
+    Write-Host "URL cannot be empty." -ForegroundColor Red
+    return
+  }
+  $category = Pick-Category 'Lecture'
   $lecNo = Read-Host "Lecture # (optional)"
   $tagsRaw = Read-Host "Tags comma-separated (optional)"
   $desc = Read-Host "Short Summary (optional)"
   $tags = @($tagsRaw -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 
   $mat = [PSCustomObject]@{
-    id          = "$($c.id)-link-$(Get-Date -Format 'yyyyMMddHHmmss')"
+    id          = "$($c.id)-link-$(Get-Date -Format 'yyyyMMddHHmmssfff')"
     courseId    = $c.id
     title       = $title
     category    = $category
@@ -297,7 +326,7 @@ function Add-ExternalLink($vault) {
   }
   $vault.materials = @($vault.materials) + $mat
   Save-Vault $vault
-  Write-Host "Added link '$title'." -ForegroundColor Green
+  Write-Host "Added link '$title' -> $url" -ForegroundColor Green
 }
 
 function Edit-Or-Delete-Material($vault) {
@@ -310,8 +339,7 @@ function Edit-Or-Delete-Material($vault) {
   if ($act -eq '1') {
     $t = Read-Host "Title [$($m.title)]"
     if (-not [string]::IsNullOrWhiteSpace($t)) { $m.title = $t }
-    $cat = Read-Host "Category [$($m.category)]"
-    if (-not [string]::IsNullOrWhiteSpace($cat)) { $m.category = $cat }
+    $m.category = Pick-Category $m.category
     $lec = Read-Host "Lecture # [$($m.lectureNo)]"
     if (-not [string]::IsNullOrWhiteSpace($lec)) { $m.lectureNo = $lec }
     Save-Vault $vault

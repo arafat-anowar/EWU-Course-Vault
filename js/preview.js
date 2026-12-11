@@ -51,14 +51,44 @@
     const { escapeHtml, renderMarkdown } = global.VaultMarkdown;
     const { icon } = global.VaultIcons;
 
+    function normalizeUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = String(rawUrl).trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return 'https://' + trimmed;
+    }
+
+    function encodeFilePath(path) {
+      if (!path) return '';
+      return String(path)
+        .split('/')
+        .map((seg) => encodeURIComponent(seg))
+        .join('/');
+    }
+
+    // Helper: Copy Unique Material Link button
+    function appendShareButton() {
+      if (!helpers || typeof helpers.getMaterialShareUrl !== 'function') return;
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'btn btn-ghost btn-sm';
+      shareBtn.innerHTML = `${icon('share', 15)} Copy Link`;
+      shareBtn.onclick = () => helpers.copyUniqueLink(helpers.getMaterialShareUrl(material.id));
+      actionsEl.appendChild(shareBtn);
+    }
+
     // 1. External URL (YouTube, Drive, GitHub, etc.)
     if (material.url && !material.filePath) {
-      const ytId = extractYouTubeId(material.url);
-      actionsEl.innerHTML = `
-        <a class="btn btn-primary btn-sm" href="${escapeHtml(material.url)}" target="_blank" rel="noopener noreferrer">
-          ${icon('external', 15)} Open Original Link
-        </a>
-      `;
+      const safeUrl = normalizeUrl(material.url);
+      const ytId = extractYouTubeId(safeUrl);
+      appendShareButton();
+      const openLinkBtn = document.createElement('a');
+      openLinkBtn.className = 'btn btn-primary btn-sm';
+      openLinkBtn.href = safeUrl;
+      openLinkBtn.target = '_blank';
+      openLinkBtn.rel = 'noopener noreferrer';
+      openLinkBtn.innerHTML = `${icon('external', 15)} Open Original Link`;
+      actionsEl.appendChild(openLinkBtn);
 
       if (ytId) {
         containerEl.innerHTML = `
@@ -78,9 +108,9 @@
           <div class="preview-link-card">
             <div class="preview-link-icon">${icon('link', 36)}</div>
             <h4>${escapeHtml(material.title)}</h4>
-            <p class="muted-text">${escapeHtml(material.url)}</p>
+            <p class="muted-text">${escapeHtml(safeUrl)}</p>
             ${material.description ? `<p class="preview-desc">${escapeHtml(material.description)}</p>` : ''}
-            <a class="btn btn-primary" href="${escapeHtml(material.url)}" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-primary" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">
               ${icon('external', 16)} Visit Resource
             </a>
           </div>
@@ -93,6 +123,7 @@
     if (material.inlineMarkdown && !material.filePath) {
       const blob = new Blob([material.inlineMarkdown], { type: 'text/markdown' });
       const dlUrl = URL.createObjectURL(blob);
+      appendShareButton();
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'btn btn-ghost btn-sm';
@@ -120,19 +151,22 @@
 
     // 3. Repository File in `uploads/`
     const filePath = material.filePath || '';
+    const encodedPath = encodeFilePath(filePath);
     const fileName = material.fileName || filePath.split('/').pop() || 'file';
     const ext = getExt(filePath || fileName);
 
+    appendShareButton();
+
     const dlBtn = document.createElement('a');
     dlBtn.className = 'btn btn-primary btn-sm';
-    dlBtn.href = filePath;
+    dlBtn.href = encodedPath;
     dlBtn.download = fileName;
     dlBtn.innerHTML = `${icon('download', 15)} Download${material.fileSize ? ` (${material.fileSize})` : ''}`;
     actionsEl.appendChild(dlBtn);
 
     const openTabBtn = document.createElement('a');
     openTabBtn.className = 'btn btn-ghost btn-sm';
-    openTabBtn.href = filePath;
+    openTabBtn.href = encodedPath;
     openTabBtn.target = '_blank';
     openTabBtn.rel = 'noopener noreferrer';
     openTabBtn.innerHTML = `${icon('external', 15)} Open Tab`;
@@ -141,7 +175,7 @@
     // PDF
     if (ext === 'pdf') {
       containerEl.innerHTML = `
-        <iframe class="preview-pdf" src="${escapeHtml(filePath)}" title="${escapeHtml(material.title)}"></iframe>
+        <iframe class="preview-pdf" src="${escapeHtml(encodedPath)}" title="${escapeHtml(material.title)}"></iframe>
       `;
       return;
     }
@@ -150,7 +184,7 @@
     if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'].includes(ext)) {
       containerEl.innerHTML = `
         <div class="preview-image-wrap">
-          <img src="${escapeHtml(filePath)}" alt="${escapeHtml(material.title)}" />
+          <img src="${escapeHtml(encodedPath)}" alt="${escapeHtml(material.title)}" />
         </div>
       `;
       return;
@@ -160,7 +194,7 @@
     if (['mp4', 'webm', 'mov', 'ogg'].includes(ext)) {
       containerEl.innerHTML = `
         <div class="preview-media-wrap">
-          <video controls src="${escapeHtml(filePath)}"></video>
+          <video controls src="${escapeHtml(encodedPath)}"></video>
         </div>
       `;
       return;
@@ -172,7 +206,7 @@
         <div class="preview-audio-wrap">
           <div class="preview-link-icon">${icon('music', 40)}</div>
           <h4>${escapeHtml(material.title)}</h4>
-          <audio controls src="${escapeHtml(filePath)}"></audio>
+          <audio controls src="${escapeHtml(encodedPath)}"></audio>
         </div>
       `;
       return;
@@ -183,7 +217,7 @@
       let text = null;
       if (window.location.protocol !== 'file:') {
         try {
-          const resp = await fetch(filePath);
+          const resp = await fetch(encodedPath);
           if (resp.ok) text = await resp.text();
         } catch (_) {
           // fallback below
@@ -224,7 +258,7 @@
         <h4>${escapeHtml(fileName)}</h4>
         <p class="muted-text">${escapeHtml(ext.toUpperCase() || 'FILE')}${material.fileSize ? ` &bull; ${escapeHtml(material.fileSize)}` : ''}</p>
         ${material.description ? `<p class="preview-desc">${escapeHtml(material.description)}</p>` : ''}
-        <a class="btn btn-primary" href="${escapeHtml(filePath)}" download="${escapeHtml(fileName)}">
+        <a class="btn btn-primary" href="${escapeHtml(encodedPath)}" download="${escapeHtml(fileName)}">
           ${icon('download', 16)} Download File
         </a>
       </div>

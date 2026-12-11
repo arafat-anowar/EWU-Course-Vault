@@ -1,8 +1,7 @@
 /**
  * EWU Course Vault — Public Read-Only Application Controller
  * Content is strictly loaded from `data/vault.js` (code-controlled by owner).
- * Visitors can browse semesters/courses, search, preview, download, and keep
- * personal browser-local study bookmarks only.
+ * Supports unique shareable hash links for every semester, course, and material.
  */
 (function (global) {
   'use strict';
@@ -11,7 +10,7 @@
   const { icon } = VaultIcons;
   const { escapeHtml } = VaultMarkdown;
 
-  const CATEGORIES = ['All', 'Lecture', 'Slide', 'Note', 'Lab', 'Assignment', 'Past Paper', 'Reference'];
+  const BASE_CATEGORIES = ['All', 'Lecture', 'Note', 'Lab', 'Assignment', 'Book', 'Term Paper', 'Project'];
   const PREFS_KEY = 'ewu_vault_visitor_prefs_v1';
 
   function loadVisitorPrefs() {
@@ -45,6 +44,18 @@
 
   const data = VAULT_DATA || { site: {}, semesters: [], courses: [], materials: [] };
 
+  const CATEGORIES = (() => {
+    const list = BASE_CATEGORIES.slice();
+    const seen = new Set(list.map((c) => c.toLowerCase()));
+    (data.materials || []).forEach((m) => {
+      if (m.category && !seen.has(m.category.toLowerCase())) {
+        seen.add(m.category.toLowerCase());
+        list.push(m.category);
+      }
+    });
+    return list;
+  })();
+
   const $ = (id) => document.getElementById(id);
 
   function toast(message, type = 'success') {
@@ -70,6 +81,117 @@
     $('themeIconSlot').innerHTML = icon(theme === 'dark' ? 'sun' : 'moon', 18);
   }
 
+  function normalizeExternalUrl(rawUrl) {
+    if (!rawUrl) return '';
+    const trimmed = String(rawUrl).trim();
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    return 'https://' + trimmed;
+  }
+
+  function encodeFilePath(path) {
+    if (!path) return '';
+    return String(path)
+      .split('/')
+      .map((seg) => encodeURIComponent(seg))
+      .join('/');
+  }
+
+  // Unique Shareable Hash URLs
+  function buildShareUrl(hashPath) {
+    const base = window.location.href.split('#')[0];
+    return `${base}#${hashPath.replace(/^#/, '')}`;
+  }
+
+  function getCourseShareUrl(courseId) {
+    return buildShareUrl(`course/${encodeURIComponent(courseId)}`);
+  }
+
+  function getMaterialShareUrl(matId) {
+    return buildShareUrl(`material/${encodeURIComponent(matId)}`);
+  }
+
+  async function copyUniqueLink(url) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        toast('Unique link copied!');
+        return;
+      }
+    } catch (_) {
+      // fallback below
+    }
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      toast('Unique link copied!');
+    } catch (_) {
+      toast('Copy link: ' + url, 'warning');
+    }
+    ta.remove();
+  }
+
+  function syncHashFromState() {
+    let targetHash = '#overview';
+    if (state.view === 'course' && state.activeCourseId) {
+      targetHash = `#course/${encodeURIComponent(state.activeCourseId)}`;
+    } else if (state.view === 'semesters') {
+      targetHash = '#semesters';
+    } else if (state.view === 'all-materials') {
+      targetHash = '#materials';
+    } else if (state.view === 'starred') {
+      targetHash = '#bookmarks';
+    } else if (state.activeSemesterId !== 'All') {
+      targetHash = `#semester/${encodeURIComponent(state.activeSemesterId)}`;
+    }
+    if (window.location.hash !== targetHash) {
+      history.replaceState(null, '', targetHash);
+    }
+  }
+
+  function applyRouteFromHash() {
+    const raw = (window.location.hash || '').replace(/^#\/?/, '');
+    if (!raw || raw === 'overview') {
+      state.view = 'dashboard';
+      state.activeCourseId = null;
+      return;
+    }
+    const parts = raw.split('/');
+    const route = parts[0];
+    const arg = parts[1] ? decodeURIComponent(parts[1]) : null;
+
+    if (route === 'semesters') {
+      state.view = 'semesters';
+      state.activeCourseId = null;
+    } else if (route === 'materials') {
+      state.view = 'all-materials';
+      state.activeCourseId = null;
+    } else if (route === 'bookmarks' || route === 'starred') {
+      state.view = 'starred';
+      state.activeCourseId = null;
+    } else if (route === 'semester' && arg && getSemester(arg)) {
+      state.view = 'dashboard';
+      state.activeSemesterId = arg;
+      state.activeCourseId = null;
+    } else if (route === 'course' && arg && getCourse(arg)) {
+      state.view = 'course';
+      state.activeCourseId = arg;
+    } else if (route === 'material' && arg) {
+      const mat = data.materials.find((m) => m.id === arg);
+      if (mat) {
+        state.view = 'course';
+        state.activeCourseId = mat.courseId;
+        renderAll(false);
+        openPreview(mat.id, false);
+        return;
+      }
+    }
+  }
+
   function openModal(id) {
     const el = $(id);
     if (el) el.classList.remove('hidden');
@@ -80,6 +202,7 @@
     if (el) el.classList.add('hidden');
     if (id === 'previewModal') {
       $('previewBody').innerHTML = '';
+      syncHashFromState();
     }
   }
 
@@ -126,7 +249,7 @@
     if (idx >= 0) prefs.bookmarks.splice(idx, 1);
     else prefs.bookmarks.push(id);
     saveVisitorPrefs(prefs);
-    renderAll();
+    renderAll(false);
   }
 
   function toggleStudied(id) {
@@ -134,7 +257,7 @@
     if (idx >= 0) prefs.studied.splice(idx, 1);
     else prefs.studied.push(id);
     saveVisitorPrefs(prefs);
-    renderAll();
+    renderAll(false);
   }
 
   function getSemesterLabel(sem) {
@@ -186,12 +309,13 @@
     listEl.innerHTML = courses
       .map((c) => {
         const active = state.view === 'course' && state.activeCourseId === c.id ? 'active' : '';
+        const subText = c.instructor ? `${c.title} • ${c.instructor}` : c.title;
         return `
           <button class="nav-item ${active}" data-course-nav="${escapeHtml(c.id)}">
             <span class="course-nav-dot" style="background:${escapeHtml(c.color || '#6366f1')}"></span>
             <span class="course-nav-meta">
               <span class="course-nav-code">${escapeHtml(c.code)}</span>
-              <span class="course-nav-title">${escapeHtml(c.title)}</span>
+              <span class="course-nav-title">${escapeHtml(subText)}</span>
             </span>
           </button>
         `;
@@ -210,10 +334,11 @@
     state.view = view;
     state.activeCourseId = courseId;
     state.categoryFilter = 'All';
-    renderAll();
+    renderAll(true);
   }
 
-  function renderAll() {
+  function renderAll(updateHash = true) {
+    if (updateHash) syncHashFromState();
     renderSemesterDropdown();
     renderSidebar();
     renderCurrentView();
@@ -228,7 +353,9 @@
     }
 
     if (state.categoryFilter !== 'All') {
-      list = list.filter((m) => m.category === state.categoryFilter);
+      list = list.filter(
+        (m) => (m.category || '').toLowerCase() === state.categoryFilter.toLowerCase()
+      );
     }
 
     if (state.searchFilter.trim()) {
@@ -271,10 +398,11 @@
       .map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`)
       .join('');
 
+    const extUrl = mat.url ? normalizeExternalUrl(mat.url) : '';
     const dlButton = mat.filePath
-      ? `<a class="mat-action-btn" href="${escapeHtml(mat.filePath)}" download="${escapeHtml(mat.fileName || '')}" title="Download file">${icon('download', 16)}</a>`
-      : mat.url
-      ? `<a class="mat-action-btn" href="${escapeHtml(mat.url)}" target="_blank" rel="noopener noreferrer" title="Open link">${icon('external', 16)}</a>`
+      ? `<a class="mat-action-btn" href="${escapeHtml(encodeFilePath(mat.filePath))}" download="${escapeHtml(mat.fileName || '')}" title="Download file">${icon('download', 16)}</a>`
+      : extUrl
+      ? `<a class="mat-action-btn" href="${escapeHtml(extUrl)}" target="_blank" rel="noopener noreferrer" title="Open external link">${icon('external', 16)}</a>`
       : '';
 
     return `
@@ -303,6 +431,9 @@
           <button class="mat-action-btn ${starred ? 'starred' : ''}" data-toggle-star="${escapeHtml(mat.id)}" title="Bookmark (local)">
             ${icon('star', 17)}
           </button>
+          <button class="mat-action-btn" data-share-mat="${escapeHtml(mat.id)}" title="Copy unique link">
+            ${icon('share', 15)}
+          </button>
           <button class="mat-action-btn" data-preview-mat="${escapeHtml(mat.id)}" title="Preview">
             ${icon('eye', 17)}
           </button>
@@ -315,6 +446,9 @@
   function bindMaterialRowEvents(rootEl) {
     rootEl.querySelectorAll('[data-preview-mat]').forEach((el) => {
       el.onclick = () => openPreview(el.getAttribute('data-preview-mat'));
+    });
+    rootEl.querySelectorAll('[data-share-mat]').forEach((btn) => {
+      btn.onclick = () => copyUniqueLink(getMaterialShareUrl(btn.getAttribute('data-share-mat')));
     });
     rootEl.querySelectorAll('[data-toggle-star]').forEach((btn) => {
       btn.onclick = () => toggleBookmark(btn.getAttribute('data-toggle-star'));
@@ -398,6 +532,7 @@
                   const mats = data.materials.filter((m) => m.courseId === c.id);
                   const done = mats.filter((m) => isStudied(m.id)).length;
                   const pct = mats.length ? Math.round((done / mats.length) * 100) : 0;
+                  const instName = c.instructor ? c.instructor : 'TBA';
                   return `
                     <article class="course-card" style="--course-color:${escapeHtml(c.color || '#6366f1')}" data-open-course="${escapeHtml(c.id)}">
                       <div class="course-card-top">
@@ -405,8 +540,13 @@
                         <span class="course-semester-tag">${escapeHtml(getSemesterShort(sem))} &bull; ${c.credits || 3} Cr</span>
                       </div>
                       <div>
-                        <h3 class="course-card-title">${escapeHtml(c.title)}</h3>
-                        <div class="course-card-instructor">${escapeHtml(c.instructor || '')}</div>
+                        <div class="course-card-head-row">
+                          <h3 class="course-card-title">${escapeHtml(c.title)}</h3>
+                        </div>
+                        <div class="course-card-instructor ${c.instructor ? '' : 'empty'}">
+                          ${icon('user', 13)}
+                          <span>Instructor: <strong>${escapeHtml(instName)}</strong></span>
+                        </div>
                       </div>
                       <div class="course-progress-wrap">
                         <div class="course-progress-labels">
@@ -527,20 +667,28 @@
     const sem = getSemester(course.semesterId);
     const courseMats = data.materials.filter((m) => m.courseId === course.id);
     const filtered = getFilteredMaterials(courseMats);
+    const instName = course.instructor ? course.instructor : 'TBA';
 
     root.innerHTML = `
       <div class="course-hero" style="--course-color:${escapeHtml(course.color || '#6366f1')}">
         <div class="course-hero-top">
           <div>
-            <span class="course-code-badge">${escapeHtml(course.code)}</span>
-            <h1 class="page-title" style="margin-top:8px;">${escapeHtml(course.title)}</h1>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+              <span class="course-code-badge">${escapeHtml(course.code)}</span>
+              <span class="instructor-pill">${icon('user', 14)} Instructor: <strong>${escapeHtml(instName)}</strong></span>
+            </div>
+            <h1 class="page-title" style="margin-top:10px;">${escapeHtml(course.title)}</h1>
             <div class="course-hero-meta">
               ${sem ? `<span>${escapeHtml(getSemesterLabel(sem))}</span>` : ''}
               <span>&bull; ${course.credits || 3} Credits</span>
-              ${course.instructor ? `<span>&bull; Instructor: ${escapeHtml(course.instructor)}</span>` : ''}
               <span>&bull; ${courseMats.length} Materials</span>
             </div>
             ${course.description ? `<p class="page-subtitle" style="margin-top:10px;">${escapeHtml(course.description)}</p>` : ''}
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary btn-sm" id="copyCourseLinkBtn" title="Copy unique link to this course">
+              ${icon('share', 15)} Copy Course Link
+            </button>
           </div>
         </div>
       </div>
@@ -557,6 +705,7 @@
       }
     `;
 
+    $('copyCourseLinkBtn').onclick = () => copyUniqueLink(getCourseShareUrl(course.id));
     bindMaterialsToolbarEvents();
     if ($('courseMaterialsList')) bindMaterialRowEvents($('courseMaterialsList'));
   }
@@ -615,14 +764,21 @@
     }
   }
 
-  async function openPreview(matId) {
+  async function openPreview(matId, updateHash = true) {
     const mat = data.materials.find((m) => m.id === matId);
     if (!mat) return;
     const course = getCourse(mat.courseId);
     $('previewCourseBadge').textContent = course ? course.code : 'Course';
     $('previewTitle').textContent = mat.title;
+    if (updateHash) {
+      history.replaceState(null, '', `#material/${encodeURIComponent(mat.id)}`);
+    }
     openModal('previewModal');
-    await VaultPreview.renderPreview(mat, course, $('previewBody'), $('previewActions'), { toast });
+    await VaultPreview.renderPreview(mat, course, $('previewBody'), $('previewActions'), {
+      toast,
+      getMaterialShareUrl,
+      copyUniqueLink,
+    });
   }
 
   function openSearchPalette() {
@@ -658,10 +814,11 @@
       html += `<div class="nav-section-label">Courses</div>`;
       html += matchedCourses.slice(0, 6).map((c) => {
         const sem = getSemester(c.semesterId);
+        const inst = c.instructor ? ` • ${c.instructor}` : '';
         return `
           <button class="command-item" data-jump-course="${escapeHtml(c.id)}">
             <span class="course-nav-dot" style="background:${escapeHtml(c.color || '#6366f1')}"></span>
-            <span><strong>${escapeHtml(c.code)}</strong> — ${escapeHtml(c.title)}</span>
+            <span><strong>${escapeHtml(c.code)}</strong> — ${escapeHtml(c.title)}${escapeHtml(inst)}</span>
             <span class="muted-text small" style="margin-left:auto;">${escapeHtml(getSemesterShort(sem))}</span>
           </button>
         `;
@@ -719,7 +876,8 @@
 
     $('semesterFilterSelect').onchange = (e) => {
       state.activeSemesterId = e.target.value;
-      renderAll();
+      if (state.view === 'course') state.view = 'dashboard';
+      renderAll(true);
     };
 
     $('themeToggleBtn').onclick = () => {
@@ -748,13 +906,19 @@
         closeAllModals();
       }
     });
+
+    window.addEventListener('hashchange', () => {
+      applyRouteFromHash();
+      renderAll(false);
+    });
   }
 
   function init() {
     hydrateStaticIcons();
     applyTheme(prefs.theme);
     bindGlobalEvents();
-    renderAll();
+    applyRouteFromHash();
+    renderAll(false);
   }
 
   document.addEventListener('DOMContentLoaded', init);
