@@ -23,6 +23,64 @@ window.VAULT_DATA = {
                           "name":  "Spring 2027"
                       }
                   ],
+    "courseCategories":  [
+                             {
+                                 "id":  "compulsory-gen-ed",
+                                 "sl":  1,
+                                 "name":  "COMPULSORY LANGUAGE AND GENERAL EDUCATION COURSES",
+                                 "shortName":  "Compulsory Language \u0026 GenEd",
+                                 "requiredCredits":  9
+                             },
+                             {
+                                 "id":  "elective-gen-ed",
+                                 "sl":  2,
+                                 "name":  "ELECTIVE GENERAL EDUCATION COURSES",
+                                 "shortName":  "Elective GenEd",
+                                 "requiredCredits":  9
+                             },
+                             {
+                                 "id":  "basic-science",
+                                 "sl":  3,
+                                 "name":  "BASIC SCIENCE COURSES",
+                                 "shortName":  "Basic Science",
+                                 "requiredCredits":  11
+                             },
+                             {
+                                 "id":  "math-stats",
+                                 "sl":  4,
+                                 "name":  "MATHEMATICS AND STATISTICS COURSES",
+                                 "shortName":  "Math \u0026 Statistics",
+                                 "requiredCredits":  15
+                             },
+                             {
+                                 "id":  "core-cse",
+                                 "sl":  5,
+                                 "name":  "CORE COMPUTER SCIENCE AND ENGINEERING COURSES",
+                                 "shortName":  "Core CSE",
+                                 "requiredCredits":  62
+                             },
+                             {
+                                 "id":  "capstone",
+                                 "sl":  6,
+                                 "name":  "CAPSTONE PROJECT",
+                                 "shortName":  "Capstone Project",
+                                 "requiredCredits":  6
+                             },
+                             {
+                                 "id":  "non-major-cse",
+                                 "sl":  7,
+                                 "name":  "NON-MAJOR ELECTIVE COMPUTER SCIENCE AND ENGINEERING COURSES",
+                                 "shortName":  "Non-Major Elective CSE",
+                                 "requiredCredits":  8
+                             },
+                             {
+                                 "id":  "major",
+                                 "sl":  8,
+                                 "name":  "MAJOR",
+                                 "shortName":  "Major",
+                                 "requiredCredits":  20
+                             }
+                         ],
     "courses":  [
                     {
                         "id":  "eng101",
@@ -32,7 +90,8 @@ window.VAULT_DATA = {
                         "credits":  3,
                         "instructor":  "",
                         "color":  "#ec4899",
-                        "description":  ""
+                        "description":  "",
+                        "categoryId":  "compulsory-gen-ed"
                     },
                     {
                         "id":  "mat101",
@@ -42,7 +101,8 @@ window.VAULT_DATA = {
                         "credits":  3,
                         "instructor":  "",
                         "color":  "#f59e0b",
-                        "description":  ""
+                        "description":  "",
+                        "categoryId":  "math-stats"
                     },
                     {
                         "id":  "cse103",
@@ -52,7 +112,8 @@ window.VAULT_DATA = {
                         "credits":  4.5,
                         "instructor":  "",
                         "color":  "#6366f1",
-                        "description":  ""
+                        "description":  "",
+                        "categoryId":  "core-cse"
                     },
                     {
                         "id":  "eng102",
@@ -62,7 +123,8 @@ window.VAULT_DATA = {
                         "credits":  3,
                         "instructor":  "",
                         "color":  "#ec4899",
-                        "description":  ""
+                        "description":  "",
+                        "categoryId":  "compulsory-gen-ed"
                     },
                     {
                         "id":  "mat102",
@@ -72,7 +134,8 @@ window.VAULT_DATA = {
                         "credits":  3,
                         "instructor":  "",
                         "color":  "#f59e0b",
-                        "description":  ""
+                        "description":  "",
+                        "categoryId":  "math-stats"
                     },
                     {
                         "id":  "cse106",
@@ -82,7 +145,8 @@ window.VAULT_DATA = {
                         "credits":  3,
                         "instructor":  "",
                         "color":  "#10b981",
-                        "description":  ""
+                        "description":  "",
+                        "categoryId":  "core-cse"
                     },
                     {
                         "id":  "sta102",
@@ -92,7 +156,8 @@ window.VAULT_DATA = {
                         "credits":  3,
                         "instructor":  "",
                         "color":  "#06b6d4",
-                        "description":  ""
+                        "description":  "",
+                        "categoryId":  "math-stats"
                     },
                     {
                         "id":  "phy109",
@@ -102,7 +167,8 @@ window.VAULT_DATA = {
                         "credits":  4,
                         "instructor":  "",
                         "color":  "#8b5cf6",
-                        "description":  ""
+                        "description":  "",
+                        "categoryId":  "basic-science"
                     },
                     {
                         "id":  "cse110",
@@ -112,7 +178,8 @@ window.VAULT_DATA = {
                         "credits":  4.5,
                         "instructor":  "",
                         "color":  "#6366f1",
-                        "description":  ""
+                        "description":  "",
+                        "categoryId":  "core-cse"
                     },
                     {
                         "id":  "mat104",
@@ -122,7 +189,8 @@ window.VAULT_DATA = {
                         "credits":  3,
                         "instructor":  "",
                         "color":  "#14b8a6",
-                        "description":  ""
+                        "description":  "",
+                        "categoryId":  "math-stats"
                     },
                     {
                         "id":  "gen226",
@@ -132,7 +200,8 @@ window.VAULT_DATA = {
                         "credits":  3,
                         "instructor":  "",
                         "color":  "#ef4444",
-                        "description":  ""
+                        "description":  "",
+                        "categoryId":  "compulsory-gen-ed"
                     }
                 ],
     "materials":  [

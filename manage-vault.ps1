@@ -20,10 +20,11 @@ function Load-Vault {
 
 function Save-Vault($vault) {
   $outObj = [ordered]@{
-    site      = $vault.site
-    semesters = @($vault.semesters)
-    courses   = @($vault.courses)
-    materials = @($vault.materials)
+    site             = $vault.site
+    semesters        = @($vault.semesters)
+    courseCategories = @($vault.courseCategories)
+    courses          = @($vault.courses)
+    materials        = @($vault.materials)
   }
   $json = $outObj | ConvertTo-Json -Depth 10
   $content = "$HeaderComment`nwindow.VAULT_DATA = $json;"
@@ -169,6 +170,11 @@ function Add-Course($vault) {
   $sem = Pick-FromList $vault.semesters { param($s) "Semester $($s.number)" + $(if ($s.name) { " ($($s.name))" } else { "" }) } "Pick Semester for Course"
   if (-not $sem) { return }
 
+  $cat = $null
+  if (@($vault.courseCategories).Count -gt 0) {
+    $cat = Pick-FromList $vault.courseCategories { param($k) "$($k.sl). $($k.name) ($($k.requiredCredits) Cr)" } "Pick Degree Category"
+  }
+
   $code = (Read-Host "Course Code (e.g. CSE301)").Trim().ToUpper()
   if (-not $code) { return }
   $title = Read-Host "Course Title (e.g. Database Systems)"
@@ -187,6 +193,7 @@ function Add-Course($vault) {
   $course = [PSCustomObject]@{
     id          = $id
     semesterId  = $sem.id
+    categoryId  = if ($cat) { $cat.id } else { '' }
     code        = $code
     title       = $title
     credits     = $credits
@@ -216,6 +223,15 @@ function Edit-Course($vault) {
   if ($moveSem -eq 'y') {
     $sem = Pick-FromList $vault.semesters { param($s) "Semester $($s.number)" + $(if ($s.name) { " ($($s.name))" } else { "" }) } "Pick New Semester"
     if ($sem) { $c.semesterId = $sem.id }
+  }
+
+  $moveCat = Read-Host "Change Degree Category? (y/N)"
+  if ($moveCat -eq 'y' -and @($vault.courseCategories).Count -gt 0) {
+    $cat = Pick-FromList $vault.courseCategories { param($k) "$($k.sl). $($k.name) ($($k.requiredCredits) Cr)" } "Pick New Degree Category"
+    if ($cat) {
+      if ($c.PSObject.Properties['categoryId']) { $c.categoryId = $cat.id }
+      else { $c | Add-Member -NotePropertyName 'categoryId' -NotePropertyValue $cat.id }
+    }
   }
 
   Save-Vault $vault

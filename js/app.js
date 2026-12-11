@@ -34,15 +34,16 @@
   const prefs = loadVisitorPrefs();
 
   const state = {
-    view: 'dashboard', // 'dashboard' | 'semesters' | 'all-materials' | 'starred' | 'course'
+    view: 'dashboard', // 'dashboard' | 'semesters' | 'categories' | 'all-materials' | 'starred' | 'course'
     activeSemesterId: 'All',
+    activeCourseCategoryId: 'All',
     activeCourseId: null,
     categoryFilter: 'All',
     sortBy: 'newest',
     searchFilter: '',
   };
 
-  const data = VAULT_DATA || { site: {}, semesters: [], courses: [], materials: [] };
+  const data = VAULT_DATA || { site: {}, semesters: [], courseCategories: [], courses: [], materials: [] };
 
   const CATEGORIES = (() => {
     const list = BASE_CATEGORIES.slice();
@@ -141,10 +142,14 @@
       targetHash = `#course/${encodeURIComponent(state.activeCourseId)}`;
     } else if (state.view === 'semesters') {
       targetHash = '#semesters';
+    } else if (state.view === 'categories') {
+      targetHash = '#categories';
     } else if (state.view === 'all-materials') {
       targetHash = '#materials';
     } else if (state.view === 'starred') {
       targetHash = '#bookmarks';
+    } else if (state.activeCourseCategoryId !== 'All') {
+      targetHash = `#category/${encodeURIComponent(state.activeCourseCategoryId)}`;
     } else if (state.activeSemesterId !== 'All') {
       targetHash = `#semester/${encodeURIComponent(state.activeSemesterId)}`;
     }
@@ -166,6 +171,13 @@
 
     if (route === 'semesters') {
       state.view = 'semesters';
+      state.activeCourseId = null;
+    } else if (route === 'categories') {
+      state.view = 'categories';
+      state.activeCourseId = null;
+    } else if (route === 'category' && arg && getCourseCategory(arg)) {
+      state.view = 'dashboard';
+      state.activeCourseCategoryId = arg;
       state.activeCourseId = null;
     } else if (route === 'materials') {
       state.view = 'all-materials';
@@ -220,9 +232,19 @@
     return data.semesters.find((s) => s.id === semesterId);
   }
 
+  function getCourseCategory(categoryId) {
+    return (data.courseCategories || []).find((cat) => cat.id === categoryId);
+  }
+
   function getFilteredCourses() {
-    if (state.activeSemesterId === 'All') return data.courses;
-    return data.courses.filter((c) => c.semesterId === state.activeSemesterId);
+    let list = data.courses;
+    if (state.activeSemesterId !== 'All') {
+      list = list.filter((c) => c.semesterId === state.activeSemesterId);
+    }
+    if (state.activeCourseCategoryId !== 'All') {
+      list = list.filter((c) => c.categoryId === state.activeCourseCategoryId);
+    }
+    return list;
   }
 
   function getMaterialIconName(mat) {
@@ -286,6 +308,7 @@
 
   function renderSidebar() {
     $('badgeSemCount').textContent = data.semesters.length;
+    $('badgeCatCount').textContent = (data.courseCategories || []).length;
     $('badgeAllCount').textContent = data.materials.length;
     $('badgeStarCount').textContent = prefs.bookmarks.filter((id) =>
       data.materials.some((m) => m.id === id)
@@ -462,6 +485,7 @@
     const root = $('mainView');
     if (state.view === 'dashboard') renderDashboard(root);
     else if (state.view === 'semesters') renderSemestersView(root);
+    else if (state.view === 'categories') renderCourseCategoriesView(root);
     else if (state.view === 'all-materials') renderMaterialsPage(root, false);
     else if (state.view === 'starred') renderMaterialsPage(root, true);
     else if (state.view === 'course') renderCourseDetail(root);
@@ -471,11 +495,12 @@
     const courses = getFilteredCourses();
     const courseIds = new Set(courses.map((c) => c.id));
     const visibleMats =
-      state.activeSemesterId === 'All'
+      state.activeSemesterId === 'All' && state.activeCourseCategoryId === 'All'
         ? data.materials
         : data.materials.filter((m) => courseIds.has(m.courseId));
 
     const recentMats = visibleMats.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 8);
+    const courseCats = (data.courseCategories || []).slice().sort((a, b) => (a.sl || 0) - (b.sl || 0));
 
     root.innerHTML = `
       <div class="page-header">
@@ -484,7 +509,8 @@
           <p class="page-subtitle">${escapeHtml(data.site.subtitle || '')}</p>
         </div>
         <div class="page-actions">
-          <button class="btn btn-secondary" id="dashViewSemestersBtn">${icon('calendar', 16)} Browse Semesters</button>
+          <button class="btn btn-secondary" id="dashViewSemestersBtn">${icon('calendar', 16)} Semesters</button>
+          <button class="btn btn-secondary" id="dashViewCategoriesBtn">${icon('grid', 16)} Degree Categories</button>
           <button class="btn btn-primary" id="dashViewAllBtn">${icon('layers', 16)} All Materials</button>
         </div>
       </div>
@@ -522,13 +548,37 @@
 
       <div class="section-header">
         <h2 class="section-title">Courses</h2>
+        ${
+          state.activeCourseCategoryId !== 'All'
+            ? `<button class="btn btn-ghost btn-sm" id="clearCourseCatFilterBtn">Show All Categories</button>`
+            : ''
+        }
       </div>
+
+      ${
+        courseCats.length
+          ? `<div class="filter-pills" style="margin-bottom:16px;">
+              <button class="filter-pill ${state.activeCourseCategoryId === 'All' ? 'active' : ''}" data-course-cat-filter="All">All Categories</button>
+              ${courseCats
+                .map(
+                  (cat) => `
+                    <button class="filter-pill ${state.activeCourseCategoryId === cat.id ? 'active' : ''}" data-course-cat-filter="${escapeHtml(cat.id)}">
+                      ${cat.sl}. ${escapeHtml(cat.shortName || cat.name)}
+                    </button>
+                  `
+                )
+                .join('')}
+            </div>`
+          : ''
+      }
+
       ${
         courses.length
           ? `<div class="courses-grid">
               ${courses
                 .map((c) => {
                   const sem = getSemester(c.semesterId);
+                  const cat = getCourseCategory(c.categoryId);
                   const mats = data.materials.filter((m) => m.courseId === c.id);
                   const done = mats.filter((m) => isStudied(m.id)).length;
                   const pct = mats.length ? Math.round((done / mats.length) * 100) : 0;
@@ -547,6 +597,11 @@
                           ${icon('user', 13)}
                           <span>Instructor: <strong>${escapeHtml(instName)}</strong></span>
                         </div>
+                        ${
+                          cat
+                            ? `<div style="margin-top:7px;"><span class="cat-badge">${cat.sl}. ${escapeHtml(cat.shortName || cat.name)}</span></div>`
+                            : ''
+                        }
                       </div>
                       <div class="course-progress-wrap">
                         <div class="course-progress-labels">
@@ -563,8 +618,8 @@
                 .join('')}
             </div>`
           : `<div class="empty-state">
-              <h4>No courses uploaded for this semester yet</h4>
-              <p>Courses and lecture materials for this semester will appear here once added by the owner.</p>
+              <h4>No courses in this selection yet</h4>
+              <p>Courses and lecture materials for this semester or category will appear here once added.</p>
             </div>`
       }
 
@@ -575,17 +630,108 @@
       ${
         recentMats.length
           ? `<div id="dashRecentList" class="materials-list">${recentMats.map(renderMaterialRow).join('')}</div>`
-          : `<div class="empty-state"><p>No materials uploaded for this semester yet.</p></div>`
+          : `<div class="empty-state"><p>No materials uploaded for this selection yet.</p></div>`
       }
     `;
 
     $('dashViewSemestersBtn').onclick = () => navigateTo('semesters');
+    $('dashViewCategoriesBtn').onclick = () => navigateTo('categories');
     $('dashViewAllBtn').onclick = () => navigateTo('all-materials');
     $('dashSeeAllMatsBtn').onclick = () => navigateTo('all-materials');
+    if ($('clearCourseCatFilterBtn')) {
+      $('clearCourseCatFilterBtn').onclick = () => {
+        state.activeCourseCategoryId = 'All';
+        renderAll(true);
+      };
+    }
+    root.querySelectorAll('[data-course-cat-filter]').forEach((btn) => {
+      btn.onclick = () => {
+        state.activeCourseCategoryId = btn.getAttribute('data-course-cat-filter');
+        renderAll(true);
+      };
+    });
     root.querySelectorAll('[data-open-course]').forEach((card) => {
       card.onclick = () => navigateTo('course', card.getAttribute('data-open-course'));
     });
     if ($('dashRecentList')) bindMaterialRowEvents($('dashRecentList'));
+  }
+
+  function renderCourseCategoriesView(root) {
+    const courseCats = (data.courseCategories || []).slice().sort((a, b) => (a.sl || 0) - (b.sl || 0));
+    const totalRequired = courseCats.reduce((sum, cat) => sum + (Number(cat.requiredCredits) || 0), 0) || 140;
+    const totalAddedCredits = data.courses.reduce((sum, c) => sum + (Number(c.credits) || 0), 0);
+    const totalPct = Math.min(100, Math.round((totalAddedCredits / totalRequired) * 100));
+
+    root.innerHTML = `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">B.Sc. in CSE Course Categories</h1>
+          <p class="page-subtitle">Official 140-credit degree category breakdown and course mapping.</p>
+        </div>
+      </div>
+
+      <div class="degree-summary-bar">
+        <div class="degree-summary-top">
+          <strong>Degree Credits Added: ${totalAddedCredits} / ${totalRequired} Credits</strong>
+          <span class="muted-text small">${data.courses.length} courses across ${courseCats.length} categories (${totalPct}%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${totalPct}%;background:linear-gradient(90deg,var(--accent),var(--emerald))"></div>
+        </div>
+      </div>
+
+      <div class="categories-grid">
+        ${courseCats
+          .map((cat) => {
+            const catCourses = data.courses.filter((c) => c.categoryId === cat.id);
+            const catCredits = catCourses.reduce((sum, c) => sum + (Number(c.credits) || 0), 0);
+            const req = Number(cat.requiredCredits) || 0;
+            const pct = req ? Math.min(100, Math.round((catCredits / req) * 100)) : 0;
+
+            return `
+              <article class="category-card">
+                <div class="course-card-top">
+                  <span class="course-code-badge">SL ${cat.sl}</span>
+                  <span class="course-semester-tag">${catCredits} / ${req} Credits</span>
+                </div>
+                <h3 class="course-card-title" style="font-size:14.5px;line-height:1.4;">${escapeHtml(cat.name)}</h3>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${pct}%;background:${pct >= 100 ? 'var(--emerald)' : 'var(--accent)'}"></div>
+                </div>
+                <div class="category-courses-chips">
+                  ${
+                    catCourses.length
+                      ? catCourses
+                          .map(
+                            (c) => `
+                              <button class="category-course-chip" data-cat-open-course="${escapeHtml(c.id)}" title="${escapeHtml(c.title)} (${c.credits} Cr)">
+                                ${escapeHtml(c.code)} &bull; ${c.credits} Cr
+                              </button>
+                            `
+                          )
+                          .join('')
+                      : `<span class="muted-text small">No courses added yet</span>`
+                  }
+                </div>
+                <div style="margin-top:auto;padding-top:4px;">
+                  <button class="btn btn-ghost btn-xs" data-filter-this-cat="${escapeHtml(cat.id)}">Filter Dashboard by Category &rarr;</button>
+                </div>
+              </article>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+
+    root.querySelectorAll('[data-cat-open-course]').forEach((btn) => {
+      btn.onclick = () => navigateTo('course', btn.getAttribute('data-cat-open-course'));
+    });
+    root.querySelectorAll('[data-filter-this-cat]').forEach((btn) => {
+      btn.onclick = () => {
+        state.activeCourseCategoryId = btn.getAttribute('data-filter-this-cat');
+        navigateTo('dashboard');
+      };
+    });
   }
 
   function renderSemestersView(root) {
@@ -665,6 +811,7 @@
       return;
     }
     const sem = getSemester(course.semesterId);
+    const cat = getCourseCategory(course.categoryId);
     const courseMats = data.materials.filter((m) => m.courseId === course.id);
     const filtered = getFilteredMaterials(courseMats);
     const instName = course.instructor ? course.instructor : 'TBA';
@@ -676,6 +823,7 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
               <span class="course-code-badge">${escapeHtml(course.code)}</span>
               <span class="instructor-pill">${icon('user', 14)} Instructor: <strong>${escapeHtml(instName)}</strong></span>
+              ${cat ? `<span class="cat-badge">${cat.sl}. ${escapeHtml(cat.shortName || cat.name)}</span>` : ''}
             </div>
             <h1 class="page-title" style="margin-top:10px;">${escapeHtml(course.title)}</h1>
             <div class="course-hero-meta">
